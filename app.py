@@ -1,6 +1,14 @@
-from flask import Flask,render_template,request,redirect,url_for
+"""
+Student Management System
+
+A Flask CRUD application using SQLite
+for managing student records.
+"""
+
+from flask import Flask, flash, render_template, request, redirect,url_for
 import sqlite3
 app=Flask(__name__)
+app.secret_key="your_secret_key"
 
 @app.route("/")
 def home():
@@ -23,7 +31,10 @@ def add_student():
         #connection close
         connection.close()
         
-        return f"{name} added successfully!"
+        flash(f"{name} added successfully!", "success")
+        
+        return redirect(url_for("students"))
+        
     return render_template("add_student.html")
 
 @app.route("/students")
@@ -42,7 +53,7 @@ def students():
 
 @app.route("/edit/<int:id>",methods=["GET","POST"])
 def edit(id):
-    print(id)
+    
     if request.method=="GET":
         connection=sqlite3.connect("student_app/database/students.db")
         cursor=connection.cursor()
@@ -51,6 +62,7 @@ def edit(id):
         
         student=cursor.fetchone()
         connection.close()
+        
         
         return render_template("edit_students.html",student=student)
     
@@ -66,6 +78,8 @@ def edit(id):
         connection.commit()
         connection.close()
         
+        flash(f"{name} updated successfully!", "success")
+        
         return redirect(url_for("students"))
     
 @app.route("/delete/<int:id>",methods=["POST"])
@@ -77,6 +91,8 @@ def delete(id):
     
     connection.commit()
     connection.close()
+    
+    flash("Student deleted successfully!", "success")
     
     return redirect(url_for("students"))
 
